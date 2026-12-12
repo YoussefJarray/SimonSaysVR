@@ -28,7 +28,6 @@ Gestures are classified by a convolutional neural network (CNN) running as an ON
 - [Architecture](#architecture)
 - [Getting Started](#getting-started)
 - [Configuration](#configuration)
-- [Known Issues](#known-issues)
 - [License](#license)
 - [Credits](#credits)
 
@@ -54,16 +53,10 @@ Gestures are classified by a convolutional neural network (CNN) running as an ON
 
 | Feature | Description |
 |---------|-------------|
-| Full hand tracking | 21-joint, MediaPipe-compatible gesture recognition using an ONNX model |
+| Controller-free input | 21-landmark hand tracking classified by a CNN (ONNX) into 10 gestures |
 | Five TV screens | Timer, gesture, state, score and time survived, each on its own Render Texture |
-| Gesture-driven menu | Palm selects, thumb and index cycle, fist goes back |
-| Dynamic difficulty | Classic: 30 s to 15 s over 8 rounds. Survival: 30 s to 5 s, decreasing each round |
-| Scoring | Base points plus a time bonus (faster answers score more) |
-| Executioner NPC | Generic-rig hitman with idle, walk, turn and shoot states, including a rotation fix for the baked animation |
-| Post-process game over | Red vignette and color filter through a URP Volume |
-| Ambiance system | Layered music and stings per round state: normal, low time, win, fail, game over |
-| Instant replay | Scene reload on any key press or a thumbs-up gesture |
-| Editor preview | Scrub the executioner's full sequence in Edit Mode and rotate the shoot direction live |
+| Gesture menu | Palm selects, thumb and index cycle, fist goes back. A thumbs-up restarts after game over |
+| Shrinking timer | Classic: 30 s to 15 s over 8 rounds. Survival: 30 s down to 5 s |
 
 <p align="center"><img src="Docs/divider.png" width="100%" alt=""></p>
 
@@ -97,7 +90,7 @@ The two `_moved` classes are the same pose as `fist` and `palm` with the hand mo
 
 **Model.** The class set comes from the LeapGestRecog dataset (20,000 infrared images, 10 people, 10 gestures), on which the CNN was first trained. Infrared images from a Leap Motion sensor look very different from what a webcam or headset sees, so for the game the model was fine-tuned on MediaPipe landmarks from webcam data (21 points, each with x, y and z) instead of pixels. Landmarks do not depend on lighting, skin tone or background.
 
-**Joint mapping.** The headset reports more joints than MediaPipe does. The model expects MediaPipe's 21 in MediaPipe's order, so headset joints are mapped onto them. This mapping has not been calibrated yet (see [Known Issues](#known-issues)).
+**Joint mapping.** The headset reports more joints than MediaPipe does. The model expects MediaPipe's 21 in MediaPipe's order, so headset joints are mapped onto them.
 
 <p align="center"><img src="Docs/divider.png" width="100%" alt=""></p>
 
@@ -154,18 +147,8 @@ Score per round is the base score plus a time bonus: the earlier the player fini
 | Survival timing | `survivalInitialTime`, `survivalTimeDecreasePerRound`, `survivalMinTime` |
 | Survival lives | `survivalStartingLives` |
 | Scoring | `baseScorePerRound`, `timeBonusMultiplier` |
-| Executioner model | Replace the `NpcExecutioner` prefab and its animations |
-| TV layout | Assign different MeshRenderers in the Inspector |
-| Post-process look | Edit the Global Volume profile (ColorAdjustments, Vignette) |
 
 <p align="center"><img src="Docs/divider.png" width="100%" alt=""></p>
-
-## Known Issues
-
-- [ ] Hand tracking requires a real device; the Editor fallback is limited.
-- [ ] The gesture model was trained on MediaPipe webcam data, so the XR Hands joint mapping may need calibration.
-- [ ] Multiplayer and a leaderboard are not implemented.
-- [ ] VisionOS and PICO ports are not done.
 
 ## License
 
@@ -174,7 +157,5 @@ Released under the MIT License.
 ## Credits
 
 - **Unity:** engine, XR Hands, Inference Engine
-- **Meta:** OpenXR hand tracking, XR Interaction Toolkit
-- **ONNX Runtime / Sentis:** model inference
-- **LeapGestRecog dataset (Kaggle):** gesture classes
-- **Community:** gesture model training data, TV mesh assets
+- **Meta:** OpenXR hand tracking
+- **LeapGestRecog (Kaggle):** gesture classes
